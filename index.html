@@ -100,16 +100,18 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 host.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xdfe6ea,9000,26000);
+scene.fog=new THREE.Fog(0x80a6c4,1500,50000);
 const camera=new THREE.PerspectiveCamera(50,1,10,40000);
 camera.position.set(-1500,1500,3300);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.target.set(950,450,950);controls.enableDamping=true;controls.maxPolarAngle=PI*.495;controls.minDistance=150;controls.maxDistance=9000;
 
-const hemi=new THREE.HemisphereLight(0xe3edff,0x8d7c5c,.35);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff0d8,1.15);sun.position.set(-1000,4200,3400);sun.target.position.set(950,0,950);
+const hemi=new THREE.HemisphereLight(0x8eaef0,0x806a52,.35);scene.add(hemi);
+// the sun where it stood in the site photos: a December late morning, low in the south-south-east, behind the house
+const SUN=new THREE.Vector3(Math.cos(25*PI/180)*Math.cos(15*PI/180),Math.sin(25*PI/180),Math.cos(25*PI/180)*Math.sin(15*PI/180));
+const sun=new THREE.DirectionalLight(0xfff0d8,1.15);sun.target.position.set(1200,0,1500);sun.position.copy(SUN).multiplyScalar(8000).add(sun.target.position);
 sun.castShadow=true;{const big=renderer.capabilities.maxTextureSize>=8192&&innerWidth>900;sun.shadow.mapSize.set(big?4096:2048,big?4096:2048)}
-Object.assign(sun.shadow.camera,{left:-2000,right:2000,top:2000,bottom:-2000,near:100,far:12000});sun.shadow.bias=-.0004;sun.shadow.normalBias=1.5;
+Object.assign(sun.shadow.camera,{left:-3600,right:3600,top:2500,bottom:-2500,near:100,far:16000});sun.shadow.bias=-.0004;sun.shadow.normalBias=1.5;
 scene.add(sun,sun.target);
 const warm=new THREE.AmbientLight(0xffd9a8,0);scene.add(warm);
 
@@ -160,17 +162,6 @@ const TX={
   herring:dtex((g,b,s)=>{g.fillStyle='#d9c6a4';g.fillRect(0,0,s,s);b.fillStyle='#222';b.fillRect(0,0,s,s);const c=s/4,e=4;for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<2;k++){const r=(i+j)%2?[i*c+e+k*c/2,j*c+e,c/2-2*e,c-2*e]:[i*c+e,j*c+e+k*c/2,c-2*e,c/2-2*e];g.fillStyle=jit(178,98,62,.22);g.fillRect(...r);b.fillStyle='#ccc';b.fillRect(...r)}noise(g,s,s,4000,'60,30,10',.12)}),
   paving:tiles([214,205,186],'#a99d86',2,.07),
   roof:tiles([214,208,198],'#b5ada0',2,.05),
-  // surroundings from the site photos: dusty stony ground, ploughed farmland, grey cinder blocks
-  dirt:dtex((g,b,s)=>{g.fillStyle='#b49b79';g.fillRect(0,0,s,s);b.fillStyle='#808080';b.fillRect(0,0,s,s);
-    for(let i=0;i<50;i++){const x=rnd()*s,y=rnd()*s,r=20+rnd()*60;g.fillStyle=`rgba(${rnd()<.5?'150,125,95':'205,185,155'},${rnd()*.22})`;for(const ox of[-s,0,s])for(const oy of[-s,0,s]){g.beginPath();g.arc(x+ox,y+oy,r,0,2*PI);g.fill()}}
-    noise(g,s,s,12000,'90,70,50',.18);noise(g,s,s,6000,'230,215,190',.18);
-    for(let i=0;i<240;i++){const x=8+rnd()*(s-16),y=8+rnd()*(s-16),r=1.5+rnd()*rnd()*7,a=rnd()*PI;g.fillStyle='rgba(60,45,30,.35)';g.beginPath();g.ellipse(x+1.5,y+1.5,r,r*.7,a,0,2*PI);g.fill();
-      g.fillStyle=jit(205,195,180,.25);g.beginPath();g.ellipse(x,y,r,r*.7,a,0,2*PI);g.fill();b.fillStyle='#fff';b.beginPath();b.ellipse(x,y,r,r*.7,a,0,2*PI);b.fill()}},512),
-  field:dtex((g,b,s)=>{const n=2;for(let y=0;y<s;y++){const t=.5+.5*Math.cos(y/s*n*2*PI),v=95+t*70|0,q=t*255|0;g.fillStyle=`rgb(${v+30},${v+8},${v-18})`;g.fillRect(0,y,s,1);b.fillStyle=`rgb(${q},${q},${q})`;b.fillRect(0,y,s,1)}
-    noise(g,s,s,8000,'60,45,30',.2);noise(g,s,s,3000,'210,190,160',.15);for(let r=0;r<n;r++)for(let i=0;i<40;i++){g.fillStyle=jit(90,130,60,.3);g.beginPath();g.ellipse(rnd()*s,r*s/n+(rnd()-.5)*8,2+rnd()*3,1.5+rnd()*2,0,0,2*PI);g.fill()}},256),
-  block:dtex((g,b,s)=>{g.fillStyle='#8f8a82';g.fillRect(0,0,s,s);b.fillStyle='#000';b.fillRect(0,0,s,s);const rh=s/4,bw=s/2,j=3;
-    for(let r=0;r<4;r++)for(let c=-1;c<3;c++){const x=c*bw+(r%2?bw/2:0);g.fillStyle=jit(176,172,163,.08);g.fillRect(x+j,r*rh+j,bw-2*j,rh-2*j);b.fillStyle='#bbb';b.fillRect(x+j,r*rh+j,bw-2*j,rh-2*j)}
-    noise(g,s,s,7000,'70,70,70',.25);noise(g,s,s,3000,'220,220,215',.2);noise(b,s,s,3000,'0,0,0',.4)},256),
   asphalt:ctex((g,s)=>{g.fillStyle='#3c3c3e';g.fillRect(0,0,s,s);speck(g,s,5000,'200,200,200')}),
   shutter:dtex((g,b,s)=>{g.fillStyle='#e8e1d1';g.fillRect(0,0,s,s);b.fillStyle='#ddd';b.fillRect(0,0,s,s);for(let y=0;y<s;y+=12){g.fillStyle='rgba(0,0,0,.16)';g.fillRect(0,y,s,2);b.fillStyle='#222';b.fillRect(0,y,s,3)}},256),
   mosaic:ctex((g,s)=>{g.fillStyle='#5a3620';g.fillRect(0,0,s,s);const c=s/4;for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.save();g.translate(i*c+c/2,j*c+c/2);g.rotate(PI/4);g.fillStyle='#efe4cf';g.fillRect(-c/4,-c/4,c/2,c/2);g.fillStyle='#7a4a2a';g.fillRect(-c/8,-c/8,c/4,c/4);g.restore()}g.strokeStyle='#d9c9a6';g.lineWidth=3;g.strokeRect(4,4,s-8,s-8)}),
@@ -186,10 +177,14 @@ const TX={
     g.fillStyle='#2f4a2c';for(const x of[.15,.22,.7,.78,.85]){g.beginPath();g.ellipse(w*x,h*.7,8,40,0,0,2*PI);g.fill()}g.strokeStyle='#6b4a2a';g.lineWidth=14;g.strokeRect(0,0,w,h)},300,200),
 };
 const sky=(night)=>ctex((g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);
-  if(night){gr.addColorStop(0,'#03060e');gr.addColorStop(.48,'#15233d');gr.addColorStop(.52,'#1d2230');gr.addColorStop(1,'#0c0d10')}else{gr.addColorStop(0,'#3c76bb');gr.addColorStop(.42,'#9fc2e0');gr.addColorStop(.5,'#e3e9ea');gr.addColorStop(.53,'#d9cfbb');gr.addColorStop(1,'#a89b7e')}
+  if(night){gr.addColorStop(0,'#03060e');gr.addColorStop(.48,'#15233d');gr.addColorStop(.52,'#1d2230');gr.addColorStop(1,'#0c0d10')}else{for(const[t,c]of[[0,'#1e4476'],[.311,'#2f5b8c'],[.333,'#306092'],[.363,'#346699'],[.394,'#3e71a6'],[.414,'#4676a9'],[.433,'#4e7eae'],[.456,'#5986b0'],[.472,'#648cb0'],[.489,'#7398ba'],[.5,'#80a6c4'],[.503,'#a8a594'],[1,'#8f826a']])gr.addColorStop(t,c)}// sampled from the site photos: a clear deep-blue winter sky
   g.fillStyle=gr;g.fillRect(0,0,w,h);
+  if(!night){const el=Math.asin(SUN.y);g.globalCompositeOperation='lighter';g.setTransform(1/Math.cos(el),0,0,1,(Math.atan2(SUN.z,-SUN.x)/(2*PI)+1)%1*w,(.5-el/PI)*h);// the sun, widened to stay round on the dome
+    {const r=270,c=g.createRadialGradient(0,0,0,0,0,r);for(let k=0;k<=8;k++)c.addColorStop(k/8,`rgba(120,110,98,${(1-k/8)**1.5})`);g.fillStyle=c;g.fillRect(-r,-r,2*r,2*r)}// the bright aureole round the sun
+    for(const[r,a]of[[64,.16],[28,.35],[8,1]]){const c=g.createRadialGradient(0,0,0,0,0,r);c.addColorStop(0,`rgba(255,252,240,${a})`);c.addColorStop(1,'rgba(255,252,240,0)');g.fillStyle=c;g.fillRect(-r,-r,2*r,2*r)}
+    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over'}
   if(night){for(let i=0;i<1400;i++){g.fillStyle=`rgba(255,255,255,${.15+rnd()*.6})`;g.fillRect(rnd()*w,rnd()*h*.47,1,1)}const m=g.createRadialGradient(w*.3,h*.18,2,w*.3,h*.18,40);m.addColorStop(0,'#fffbe8');m.addColorStop(.25,'rgba(255,250,220,.9)');m.addColorStop(1,'rgba(255,250,220,0)');g.fillStyle=m;g.fillRect(0,0,w,h)}
-  else for(let i=0;i<55;i++){const cx=rnd()*w,cy=h*(.18+rnd()*.28),sc=.4+rnd();for(let k=0;k<7;k++){const x=cx+(rnd()-.5)*90*sc,y=cy+(rnd()-.5)*14*sc,r=(14+rnd()*24)*sc,c=g.createRadialGradient(x,y,0,x,y,r);c.addColorStop(0,'rgba(255,255,255,.55)');c.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=c;g.fillRect(x-r,y-r,2*r,2*r)}}},1024,512);
+  },2048,1024);
 const SKY={day:sky(0),night:sky(1)},ENV={};
 
 /* ---------- materials ---------- */
@@ -203,8 +198,8 @@ const M={
   shutter:mk('#fff',T(TX.shutter,.8)),door:mk('#c99c6e',T(TX.grain,.3,{roughness:.55})),wood:mk('#a8754c',T(TX.grain,.3,{roughness:.55})),woodDark:mk('#6e4a30',T(TX.grain,.3,{roughness:.5})),
   iron:mk('#1e1e1e',{roughness:.45,metalness:.5}),marble:mk('#fff',{map:TX.marble,roughness:.22,envMapIntensity:.9}),ktile:mk('#fff',T(TX.ktile,.5,{roughness:.35})),
   btile:mk('#fff',T(TX.btile,.5,{roughness:.3})),wtile:mk('#fff',T(TX.wtile,.4,{roughness:.25,envMapIntensity:.8})),parquet:mk('#fff',{map:TX.parquet,roughness:.45}),herring:mk('#fff',T(TX.herring,.8)),
-  grass:mk('#fff',T(TX.grass,1.5,{roughness:1})),earth:mk('#fff',T(TX.dirt,1.2,{roughness:1})),road:mk('#efe6d6',T(TX.dirt,1,{roughness:1})),rut:mk('#dccdb3',T(TX.dirt,.8,{roughness:1})),field:mk('#fff',T(TX.field,2.5,{roughness:1})),
-  block:mk('#fff',T(TX.block,.9,{roughness:.95})),concrete:mk('#aaa59c',{roughness:.95}),winDark:mk('#24282b',{roughness:.35}),tarp:mk('#2a4f86',{roughness:.85,envMapIntensity:.15}),weeds:mk('#7a8f4c',T(TX.grass,1,{roughness:1,transparent:true,opacity:.85,depthWrite:false})),paving:mk('#fff',T(TX.paving,.8)),asphalt:mk('#fff',{map:TX.asphalt,roughness:.95}),
+  grass:mk('#fff',T(TX.grass,1.5,{roughness:1})),
+  paving:mk('#fff',T(TX.paving,.8)),asphalt:mk('#fff',{map:TX.asphalt,roughness:.95}),
   white:mk('#fbfbfa',{roughness:.2,envMapIntensity:.9}),chrome:mk('#cfd4d8',{metalness:.9,roughness:.18,envMapIntensity:1.2}),steel:mk('#b8bdc1',{metalness:.7,roughness:.3,envMapIntensity:1}),
   black:mk('#1b1b1b',{roughness:.35}),screen:mk('#0b0d10',{roughness:.12,envMapIntensity:1}),mirror:mk('#e6eef0',{metalness:1,roughness:.02,envMapIntensity:1.4}),
   cabinet:mk('#ece6da',{roughness:.45}),granite:mk('#2e2b29',{roughness:.22,envMapIntensity:1}),wardrobe:mk('#d8b48a',T(TX.grain,.3,{roughness:.55})),
@@ -553,48 +548,190 @@ function gardenWC(){const y=4,H=250;
   F=P;FB=y;toilet(1915,1882,1960,1947,'s');vanity(1780,1860,1825,1920,'w');ceilLampAt(1875,1892,H-8)}
 function ceilLampAt(x,z,y){put(cyl(22,22,6,20),M.lamp,P,x,y,z)}
 function gate(z0,z1){box(-20,z0,-6,z1,4,8,M.iron,P);box(-20,z0,-6,z1,178,184,M.iron,P);for(let z=z0+6;z<z1-3;z+=8)box(-15,z,-11,z+2,8,178,M.iron,P);box(-18,(z0+z1)/2-2,-8,(z0+z1)/2+2,8,178,M.iron,P)}
-TX.dirt.map.repeat.set(.5,.5);TX.dirt.bump.repeat.set(.5,.5);TX.field.map.repeat.set(.7,.7);TX.field.bump.repeat.set(.7,.7);
-// what lies around the plot, after the satellite view and site photos: farmland across the dirt road,
-// cinder-block compounds with plain concrete houses on the left and behind, open dusty land on the right
-function blockWall(x0,z0,x1,z1,h=220){box(x0,z0,x1,z1,0,h,M.block,P);box(x0-1,z0-1,x1+1,z1+1,h,h+6,M.concrete,P)}
-function concreteHouse(x0,z0,x1,z1,n){const H=n*310;box(x0,z0,x1,z1,0,H,M.block,P);
-  for(let k=1;k<=n;k++)box(x0-8,z0-8,x1+8,z1+8,k*310-22,k*310,M.concrete,P);box(x0,z0,x0+20,z1,H,H+90,M.block,P);box(x1-20,z0,x1,z1,H,H+90,M.block,P);box(x0,z0,x1,z0+20,H,H+90,M.block,P);box(x0,z1-20,x1,z1,H,H+90,M.block,P);
-  for(const[x,z]of[[x0+10,z0+10],[x1-10,z0+10],[x0+10,z1-10],[x1-10,z1-10]])for(let i=0;i<4;i++)put(cyl(.8,.8,70,4),M.iron,P,x+(i%2)*6-3,H+125,z+(i>>1)*6-3);// rebar left for the next floor
-  for(let k=0;k<n;k++){const y=k*310;
-    for(let x=x0+90;x<x1-150;x+=320){box(x,z0-2,x+130,z0,y+100,y+230,M.winDark,P);box(x,z1,x+130,z1+2,y+100,y+230,M.winDark,P)}
-    for(let z=z0+90;z<z1-150;z+=320){box(x0-2,z,x0,z+130,y+100,y+230,M.winDark,P);box(x1,z,x1+2,z+130,y+100,y+230,M.winDark,P)}}}
-function compound(x0,z0,x1,z1,gz){const t=20;blockWall(x0,z0,x1,z0+t);blockWall(x0,z1-t,x1,z1);blockWall(x1-t,z0+t,x1,z1-t);
-  if(gz){blockWall(x0,z0+t,x0+t,gz-60);blockWall(x0,gz+60,x0+t,z1-t);box(x0-4,gz-60,x0+4,gz+60,0,210,M.iron,P);box(x0-6,gz-70,x0+24,gz+70,210,236,M.concrete,P)}else blockWall(x0,z0+t,x0+t,z1-t)}
+/* ---------- surroundings ----------
+   Built from the satellite view and two street photos of the site (December 2026). The plot faces north-west onto
+   a wide dirt road with ploughed farmland beyond it. On the left the neighbour's block-walled house is built up to
+   the boundary; a long wall in three uneven stretches closes the back; on the right lies open land with weeds,
+   litter and a tarp-covered heap, then low block houses and a two-storey shell. Distances were read off the photos. */
+// tileable value noise and its octave sum, both in 0..1 on an s×s grid (n lattice cells, n divides s)
+function vnoise(s,n){const L=Float32Array.from({length:n*n},()=>rnd()),o=new Float32Array(s*s),q=s/n;
+  for(let y=0;y<s;y++){const fy=y/q,iy=fy|0,t=fy-iy,sy=t*t*(3-2*t),r0=iy%n*n,r1=(iy+1)%n*n;
+    for(let x=0;x<s;x++){const fx=x/q,ix=fx|0,u=fx-ix,sx=u*u*(3-2*u),c0=ix%n,c1=(ix+1)%n,a=L[r0+c0],b=L[r0+c1],c=L[r1+c0],d=L[r1+c1];o[y*s+x]=a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}}
+  return o}
+function fbm(s,cells){const o=new Float32Array(s*s);let amp=1,tot=0;for(const n of cells){const v=vnoise(s,n);for(let i=0;i<o.length;i++)o[i]+=v[i]*amp;tot+=amp;amp*=.55}for(let i=0;i<o.length;i++)o[i]/=tot;return o}
+function pix(c,f){const g=c.getContext('2d'),im=g.createImageData(c.width,c.height),d=im.data;
+  for(let i=0;i<c.width*c.height;i++){const p=f(i,i%c.width);d[i*4]=p[0];d[i*4+1]=p[1];d[i*4+2]=p[2];d[i*4+3]=p.length>3?p[3]:255}g.putImageData(im,0,0);return g}
+const corr=(c,alongY)=>dtex((g,b,s)=>{for(let i=0;i<s;i++){const t=.5+.5*Math.cos(i/s*16*PI),v=.82+.18*t,q=t*255|0;g.fillStyle=`rgb(${c[0]*v|0},${c[1]*v|0},${c[2]*v|0})`;b.fillStyle=`rgb(${q},${q},${q})`;
+  if(alongY){g.fillRect(0,i,s,1);b.fillRect(0,i,s,1)}else{g.fillRect(i,0,1,s);b.fillRect(i,0,1,s)}}noise(g,s,s,900,'80,80,80',.14)},128);
+const ET={
+  // dusty brown earth strewn with pale limestone chips, as on the road and the open land
+  dirt:(()=>{const s=1024,c=cnv(s,s),d=cnv(s,s),N=fbm(s,[32,64,128,256]);
+    const g=pix(c,i=>{const k=(.8+.4*N[i])*(.86+.28*rnd());return[141*k,116*k,94*k]}),
+      b=pix(d,i=>{const h=80+N[i]*90+rnd()*50;return[h,h,h]});
+    for(let i=0;i<3400;i++){const r=i<70?4+rnd()*7:i<700?1.8+rnd()*2.6:.6+rnd()*1.3,x=r+rnd()*(s-2*r),y=r+rnd()*(s-2*r),a=rnd()*PI,e=.55+rnd()*.4,dk=rnd()<.22;
+      g.fillStyle='rgba(42,32,24,.45)';g.beginPath();g.ellipse(x+r*.3,y+r*.35,r*1.05,r*e,a,0,2*PI);g.fill();
+      g.fillStyle=dk?jit(92,82,72,.25):jit(170,160,146,.22);g.beginPath();g.ellipse(x,y,r,r*e,a,0,2*PI);g.fill();
+      if(r>2){g.fillStyle='rgba(255,250,240,.18)';g.beginPath();g.ellipse(x-r*.25,y-r*.25,r*.5,r*e*.5,a,0,2*PI);g.fill()}
+      b.fillStyle=r>3?'#fff':'#d0d0d0';b.beginPath();b.ellipse(x,y,r,r*e,a,0,2*PI);b.fill()}
+    return{map:mkTex(c),bump:mkTex(d,false)}})(),
+  // ploughed field: two furrows a tile, running with the road, winter wheat just up on the ridges
+  field:(()=>{const s=256,c=cnv(s,s),d=cnv(s,s),N=fbm(s,[8,16,32]),R=x=>.5+.5*Math.cos(x/s*4*PI);
+    const g=pix(c,(i,x)=>{const k=.82+.36*N[i],v=(74+46*R(x))*k;return[v*1.15+6,v*.92,v*.76]}),b=pix(d,(i,x)=>{const h=R(x)*200+N[i]*55;return[h,h,h]});
+    for(let r=0;r<2;r++)for(let i=0;i<30;i++){g.fillStyle=jit(98,126,60,.35);g.beginPath();g.ellipse(r*s/2+(rnd()-.5)*10,rnd()*s,1.5+rnd()*2,2+rnd()*3,0,0,2*PI);g.fill()}
+    return{map:mkTex(c),bump:mkTex(d,false)}})(),
+  // hollow concrete blocks, 40 × 20 cm, laid dry-looking with thin joints
+  block:dtex((g,b,s)=>{g.fillStyle='#86817a';g.fillRect(0,0,s,s);b.fillStyle='#1a1a1a';b.fillRect(0,0,s,s);const rh=s/4,bw=s/2,j=2.5;
+    for(let r=0;r<4;r++)for(let c=-1;c<3;c++){const x=c*bw+(r%2?bw/2:0),k=rnd();g.fillStyle=k<.15?jit(138,135,128,.05):k>.9?jit(172,167,158,.05):jit(156,152,144,.05);g.fillRect(x+j,r*rh+j,bw-2*j,rh-2*j);b.fillStyle='#c4c4c4';b.fillRect(x+j,r*rh+j,bw-2*j,rh-2*j)}
+    noise(g,s,s,9000,'55,52,48',.25);noise(g,s,s,5000,'235,230,222',.16);noise(b,s,s,5000,'0,0,0',.5)},256),
+  // cement render with damp stains, and plain cast concrete with board marks
+  render:(()=>{const s=256,c=cnv(s,s),N=fbm(s,[4,8,16,32]),S=fbm(s,[2,4,8]);pix(c,i=>{const k=.85+.3*N[i],t=Math.max(0,Math.min(1,(S[i]-.5)*3));return[(196-55*t)*k,(190-52*t)*k,(180-46*t)*k]});return mkTex(c)})(),
+  conc:(()=>{const s=256,c=cnv(s,s),N=fbm(s,[8,16,32,64]),g=pix(c,i=>{const k=.85+.3*N[i];return[170*k,165*k,156*k]});g.fillStyle='rgba(60,60,60,.12)';for(let y=0;y<s;y+=64)g.fillRect(0,y,s,1.5);return mkTex(c)})(),
+  // the neighbour's finishes: large pale porcelain tiles, panels of white tiles in dark frames, black-and-white checks, dark square tiles
+  ntile:ctex((g,s)=>{const t=s/2;g.fillStyle='#46484b';g.fillRect(0,0,s,s);g.save();g.beginPath();for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=jit(178,180,183,.05);g.fillRect(i*t+2,j*t+2,t-4,t-4);g.rect(i*t+2,j*t+2,t-4,t-4)}
+    g.clip();veins(g,s,9,'120,122,128',.35,1.6,.8,.5);g.restore()},256),
+  rect:ctex((g,w,h)=>{g.fillStyle='#4a4b4e';g.fillRect(0,0,w,h);g.fillStyle='#cbccca';g.fillRect(w*.13,h*.1,w*.74,h*.8);g.fillStyle='rgba(120,122,126,.4)';g.fillRect(w*.13,h*.1,w*.74,h*.07)},128,192),
+  check:ctex((g,s)=>{const t=s/8;g.fillStyle='#d2d2ce';g.fillRect(0,0,s,s);g.fillStyle='#1e201f';for(let i=0;i<8;i++)for(let j=0;j<8;j++)if((i+j)%2)g.fillRect(i*t,j*t,t,t)},128),
+  dtile:ctex((g,s)=>{const t=s/2;g.fillStyle='#8a8c8f';g.fillRect(0,0,s,s);for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=jit(74,77,82,.08);g.fillRect(i*t+4,j*t+4,t-8,t-8)}},128),
+  corrW:corr([118,142,164],0),corrR:corr([196,199,201],1),
+  mesh:(()=>{const c=cnv(64,64),g=c.getContext('2d');g.strokeStyle='#262626';g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(64,64);g.moveTo(64,0);g.lineTo(0,64);g.stroke();return mkTex(c)})(),
+  // wheel streaks for the road, 4 m across and 8 m along it, multiplied onto the earth
+  ruts:(()=>{const c=cnv(256,512),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,512);
+    for(let i=0;i<40;i++){const x=rnd()*256,f=1+(i%3),ph=rnd()*6,v=200+rnd()*45|0;g.strokeStyle=`rgb(${v},${v-4},${v-9})`;g.lineWidth=.8+rnd()*3.5;
+      for(const o of[-256,0,256]){g.beginPath();for(let y=0;y<=512;y+=32){const xx=x+o+Math.sin(y/512*2*PI*f+ph)*6;y?g.lineTo(xx,y):g.moveTo(xx,y)}g.stroke()}}return mkTex(c)})(),
+  // broad light and dark patches over 100 m, also multiplied on
+  macro:(()=>{const s=512,c=cnv(s,s),N=fbm(s,[4,8,16,32]);pix(c,i=>{const v=255*Math.min(1,.84+.32*N[i]);return[v,v*.985,v*.97]});return mkTex(c)})(),
+  // patchy short grass with transparent gaps, laid over the earth
+  weeds:(()=>{const s=512,c=cnv(s,s),N=fbm(s,[4,8,16,32]),D=fbm(s,[32,64]);
+    const g=pix(c,i=>{const v=.5+(N[i]*.85+D[i]*.15-.5)*1.8+(rnd()-.5)*.22,a=Math.max(0,Math.min(1,(v-.5)*6)),k=.72+D[i]*.56;return[92*k,106*k,56*k,a*255]});
+    g.globalCompositeOperation='source-atop';g.lineWidth=1.2;for(let i=0;i<16000;i++){const x=rnd()*s,y=rnd()*s;g.strokeStyle=rnd()<.25?jit(150,152,70,.3):jit(96,130,52,.35);g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*3,y-2-rnd()*4);g.stroke()}
+    g.globalCompositeOperation='source-over';return mkTex(c)})(),
+};
+{const rep=(t,x,y=x)=>{for(const k of t.isTexture?[t]:[t.map,t.bump])k.repeat.set(x,y)};
+ rep(ET.dirt,.25);rep(ET.field,1/1.2,.25);rep(ET.block,1.25);rep(ET.render,.5);rep(ET.ntile,1/1.2);rep(ET.rect,100/35,100/60);rep(ET.check,1.25);rep(ET.dtile,100/60);rep(ET.corrW,100/60);rep(ET.corrR,100/60);rep(ET.mesh,10);rep(ET.weeds,1/6)}
+Object.assign(M,{
+  earth:mk('#fff',T(ET.dirt,1.4,{roughness:1})),track:mk('#e8e1d3',T(ET.dirt,.6,{roughness:1})),field:mk('#fff',T(ET.field,3,{roughness:1})),
+  block:mk('#fff',T(ET.block,1,{roughness:.95})),render:mk('#b3afa8',{map:ET.render,roughness:.95}),renderL:mk('#e6e2da',{map:ET.render,roughness:.95}),conc:mk('#fff',{map:ET.conc,roughness:.92}),
+  ntile:mk('#fff',{map:ET.ntile,roughness:.35,envMapIntensity:.6}),nrect:mk('#fff',{map:ET.rect,roughness:.4}),check:mk('#fff',{map:ET.check,roughness:.4}),dtile:mk('#fff',{map:ET.dtile,roughness:.4}),
+  corrW:mk('#fff',T(ET.corrW,.8,{roughness:.5,metalness:.3})),corrR:mk('#fff',T(ET.corrR,.8,{roughness:.45,metalness:.35})),mesh:mk('#fff',{map:ET.mesh,alphaTest:.5,side:THREE.DoubleSide,roughness:.6,metalness:.3}),
+  weeds:mk('#fff',{map:ET.weeds,alphaTest:.6,roughness:1}),weedsDense:mk('#fff',{map:ET.weeds,alphaTest:.2,roughness:1}),
+  redDoor:mk('#4c1e1c',{roughness:.5,metalness:.3}),winDark:mk('#161b22',{roughness:.2,envMapIntensity:.6}),winBlue:mk('#3a6a9c',{roughness:.08,metalness:.2,envMapIntensity:1.2}),
+  rust:mk('#6a4632',{roughness:.7,metalness:.3}),heap:mk('#fff',{vertexColors:true,roughness:.85,envMapIntensity:.3}),soil:mk('#55443a',T(ET.dirt,3,{roughness:1,envMapIntensity:.1})),
+  litW:mk('#e6e4de',{roughness:.6}),litB:mk('#2e4f7a',{roughness:.6}),litK:mk('#1c1c1c',{roughness:.5}),
+  euca:mk('#b9c4a4',T(TX.leaves,1)),solarP:mk('#1b2a44',{metalness:.5,roughness:.2,envMapIntensity:1.2}),dish:mk('#d9d9d6',{roughness:.5,metalness:.2,side:THREE.DoubleSide}),pole:mk('#9a958c',{roughness:.9}),
+});
+const env=new THREE.Group();scene.add(env);// the surroundings, kept apart from the plot's own group
+const EB=(x0,z0,x1,z1,y0,y1,m)=>box(x0,z0,x1,z1,y0,y1,m,env);
+function looseBlocks(x,z0,z1,y,n){for(let i=0;i<n;i++){const w=20+rnd()*22,h=10+rnd()*12,d=16+rnd()*20;put(bgeo(w,h,d),rnd()<.75?M.block:M.conc,env,x+(rnd()-.5)*14,y+h/2,z0+rnd()*(z1-z0),(rnd()-.5)*.5,rnd()*6,(rnd()-.5)*.5)}}
+function litter(x0,z0,x1,z1,n){const ms=[M.litW,M.litW,M.litW,M.litW,M.litK,M.litK,M.litB,M.conc];
+  for(let i=0;i<n;i++){const g=new THREE.IcosahedronGeometry(2+Math.pow(rnd(),2)*9,0);g.scale(1+rnd(),.2+rnd()*.3,1+rnd());put(g,ms[i%ms.length],env,x0+rnd()*(x1-x0),1.2,z0+rnd()*(z1-z0),0,rnd()*6,0)}}
+function rubble(x0,z0,x1,z1,n){for(let i=0;i<n;i++){const w=8+rnd()*30,h=5+rnd()*14,d=8+rnd()*22;put(bgeo(w,h,d),rnd()<.7?M.block:M.conc,env,x0+rnd()*(x1-x0),h*.3,z0+rnd()*(z1-z0),(rnd()-.5)*.7,rnd()*6,(rnd()-.5)*.7)}}
+// a sheet of the weed texture over the earth; its UVs follow world position so neighbouring sheets do not repeat each other
+function weedPatch(x0,z0,x1,z1,m=M.weeds,y=.8){const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-PI/2);const uv=g.attributes.uv,p=g.attributes.position;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,(p.getX(i)+(x0+x1)/2)/100,-(p.getZ(i)+(z0+z1)/2)/100);put(g,m,env,(x0+x1)/2,y,(z0+z1)/2)}
+function heapMound(x,z,r,h){const g=new THREE.SphereGeometry(r,14,6,0,2*PI,0,PI/2);g.scale(1.3+rnd()*.5,h/r,1);const p=g.attributes.position;
+  for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)*(.7+.6*rnd()));g.computeVertexNormals();put(g,M.soil,env,x,0,z,0,rnd()*6,0)}
+// the long heap under a blue tarp, a grey sheet over one end and the soil showing at the other
+function tarpHeap(cx,cz,L,W,H,rot){const g=new THREE.PlaneGeometry(L,W,48,20);g.rotateX(-PI/2);const p=g.attributes.position,col=[];
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),u=x/(L/2),r=Math.min(1,Math.hypot(u*.9,z/(W/2)));
+    p.setY(i,Math.max(0,H*Math.pow(Math.max(0,1-r*r),.9)*(1+.06*Math.sin(x*.05+z*.09))));
+    col.push(...(u<-.74||r>.95?[.2,.15,.1]:u>.4?[.22,.22,.22]:[.03,.07,.17]))}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();put(g,M.heap,env,cx,0,cz,0,rot,0)}
+function plainHouse(x0,z0,x1,z1,n,m=M.render,tank=true,fh=300){const H=n*fh;EB(x0,z0,x1,z1,0,H,m);
+  for(let k=1;k<=n;k++)EB(x0-6,z0-6,x1+6,z1+6,k*fh-18,k*fh,M.conc);
+  EB(x0,z0,x1,z0+15,H,H+60,m);EB(x0,z1-15,x1,z1,H,H+60,m);EB(x0,z0+15,x0+15,z1-15,H,H+60,m);EB(x1-15,z0+15,x1,z1-15,H,H+60,m);
+  for(let k=0;k<n;k++){const y=k*fh;
+    for(let x=x0+80;x<x1-150;x+=330){EB(x,z0-2,x+120,z0,y+90,y+fh-85,M.winDark);EB(x,z1,x+120,z1+2,y+90,y+fh-85,M.winDark)}
+    for(let z=z0+80;z<z1-150;z+=330)EB(x1,z,x1+2,z+120,y+90,y+fh-85,M.winDark)}
+  if(tank)put(cyl(50,50,100,14),M.tank,env,x0+(x1-x0)*(.25+rnd()*.5),H+50,z0+(z1-z0)*(.25+rnd()*.5))}
+function yardWalls(x0,z0,x1,z1,gateZ,h=240){EB(x0,z0,x1,z0+20,0,h,M.block);EB(x0,z1-20,x1,z1,0,h,M.block);EB(x1-20,z0+20,x1,z1-20,0,h,M.block);
+  EB(x0,z0+20,x0+20,gateZ-130,0,h,M.block);EB(x0,gateZ+130,x0+20,z1-20,0,h,M.block);EB(x0+4,gateZ-130,x0+12,gateZ+130,0,215,M.iron)}
 function surroundings(){
-  // farmland across the road: ploughed strips split by field tracks
-  for(const[z0,z1]of[[-6000,-1900],[-1700,1000],[1250,4200],[4400,9000]])box(-8500,z0,-1050,z1,0,4,M.field,P);
-  box(-1050,-6000,-950,9000,0,10,M.earth,P);// low earth bank along the road
-  // left neighbour (unfinished two-storey house) and the houses further down the road
-  compound(0,-1550,2000,-30,-760);concreteHouse(300,-1300,1450,-400,2);box(1000,-1100,1300,-800,620,900,M.block,P);
-  compound(0,-3900,2300,-1650,-2800);concreteHouse(350,-3600,1600,-2400,1);
-  // behind the plot
-  compound(2045,-700,3700,1500,0);concreteHouse(2300,-450,3300,900,1);
-  compound(2045,1560,3700,3100,0);concreteHouse(2400,1800,3400,2800,2);
-  // open land on the right with weeds, rubbish and a tarp-covered heap; more compounds beyond it
-  for(let i=0;i<45;i++){const cx=rnd()*3400-200,cz=2100+rnd()*1900;for(let k=0;k<6;k++){const g=new THREE.CircleGeometry(15+rnd()*55,7);g.rotateX(-PI/2);put(g,M.weeds,P,cx+(rnd()-.5)*220,.5+i*.01+k*.002,cz+(rnd()-.5)*160)}}
-  const junk=[M.white,M.black,M.tarp,M.concrete,M.terracotta,M.block];
-  for(let i=0;i<160;i++){const x=rnd()*3400-300,z=2050+rnd()*2000,w=5+rnd()*30,d=5+rnd()*30;box(x,z,x+w,z+d,0,2+rnd()*14,junk[i%junk.length],P)}
-  {const g=new THREE.SphereGeometry(260,24,10,0,2*PI,0,PI/2);g.scale(1.5,.42,1);put(g,M.tarp,P,1300,0,3100)}
-  compound(-50,4300,2500,6200,5200);concreteHouse(300,4600,1500,5800,1);compound(2600,4300,4800,6200,0);concreteHouse(2900,4600,4300,5900,2);
-  // power line along the road
-  const poles=[-5400,-2700,0,2700,5400,8100],wire=[];
-  for(const z of poles){put(cyl(9,13,880,8),M.concrete,P,-80,440,z);box(-140,z-6,-20,z+6,840,852,M.concrete,P)}
-  for(let i=0;i<poles.length-1;i++)for(let k=0;k<=20;k++){const t=k/20;wire.push(new THREE.Vector3(-80,850-70*4*t*(1-t),poles[i]+(poles[i+1]-poles[i])*t))}
-  P.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wire),new THREE.LineBasicMaterial({color:0x262626})));
+  // ground: the wide dirt road, a low earth bank, then ploughed farmland whose furrows run with the road
+  EB(-40000,-40000,40000,40000,-12,0,M.earth);
+  {const g=new THREE.PlaneGeometry(80000,80000);g.rotateX(-PI/2);g.attributes.uv.array.forEach((v,i,a)=>a[i]=v*800);
+   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:ET.macro,blending:THREE.MultiplyBlending,transparent:true,depthWrite:false,fog:false,toneMapped:false}));m.position.y=.3;m.renderOrder=-1;env.add(m)}
+  {const g=new THREE.PlaneGeometry(1965,80000);g.rotateX(-PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*1965/400,uv.getY(i)*100);
+   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:ET.ruts,blending:THREE.MultiplyBlending,transparent:true,depthWrite:false,fog:false,toneMapped:false}));m.position.set(-1007,.35,0);m.renderOrder=-1;env.add(m)}
+  EB(-2060,-40000,-1990,40000,0,14,M.earth);weedPatch(-2060,-40000,-1990,40000,M.weedsDense,14.3);
+  EB(-40000,-40000,-2060,40000,0,3,M.field);EB(-5900,-40000,-5650,40000,3,4.2,M.track);EB(-40000,3650,-2060,3760,3,4.2,M.track);
+
+  // the neighbour on the left, built up to our boundary: a block wall on the road with a maroon steel door between piers,
+  // a flat-roofed room beside the door whose slab runs on over it, and a side wall back along our plot
+  EB(-25,-583,-5,-30,0,240,M.block);EB(-5,-50,580,-30,0,240,M.block);
+  EB(-32,-705,-5,-680,0,265,M.block);EB(-32,-605,-5,-580,0,265,M.block);EB(-14,-680,-10,-605,0,212,M.redDoor);EB(-17,-668,-14,-617,150,200,M.iron);
+  EB(-25,-1030,-5,-705,0,265,M.block);EB(-5,-1030,280,-1010,0,265,M.block);EB(260,-1010,280,-705,0,265,M.block);EB(-50,-1045,290,-580,265,280,M.conc);
+  for(let i=0;i<3;i++)put(cyl(.8,.8,70,4),M.rust,env,-12+i*9,315,-1022);// rebar left standing at the room's corner
+  EB(280,-1030,1600,-1010,0,240,M.block);EB(2030,-900,2050,-50,0,240,M.block);EB(1600,-1030,1620,-900,0,240,M.block);
+  // its house, two floors: the upper one has a front balcony railed with white tile panels and a black-and-white checker panel,
+  // tiled walls under a frieze, a roof slab over the balcony and a parapet of the same panels; an outside stair at the left corner
+  const X0=580,X1=1500,Z0=-700,Z1=-30;
+  EB(X0,Z0,X1,Z1,0,480,M.block);EB(X0-160,Z0,X1,Z1,480,510,M.conc);EB(X0-150,-570,X0,Z1,262,280,M.conc);
+  EB(X0-150,-570,X0-132,-226,280,340,M.nrect);EB(X0-150,-226,X0-132,-80,280,340,M.check);EB(X0-160,-80,X0-110,Z1,262,570,M.dtile);
+  EB(X0-3,Z0,X0,Z1,280,450,M.ntile);EB(X0-3,Z0,X0,Z1,450,480,M.dtile);
+  EB(X0-5,-648,X0-3,-542,350,445,M.winDark);EB(X0-5,-381,X0-3,-293,280,445,M.winDark);EB(X0-5,-212,X0-3,-95,355,445,M.winBlue);
+  EB(X0-160,Z0,X0-140,-80,510,570,M.nrect);EB(X0-140,Z1-18,X1,Z1,510,570,M.block);EB(X1-18,Z0+18,X1,Z1-18,510,570,M.block);EB(X0-140,Z0,X1,Z0+18,510,570,M.block);
+  for(const z of[-885,-735])EB(X0-150,z,X0-115,z+35,0,450,M.conc);EB(X0-170,-905,X0+60,-680,450,490,M.conc);
+  for(let i=0;i<6;i++)EB(X0-165,-730-i*30,X0-110,-700-i*30,490,505+i*11,M.block);looseBlocks(X0-140,-900,-860,560,5);
+  put(bgeo(90,18,286),M.conc,env,X0-110,365,-585,.64,0,0);// the flight down to the balcony
+  put(cyl(1.2,1.2,130,6),M.steel,env,X0+60,575,Z0+20);put(cyl(1.2,1.2,120,6),M.steel,env,X0+80,570,Z1-40);
+  put(new THREE.SphereGeometry(35,16,8,0,2*PI,0,.75),M.dish,env,X0+220,560,-560,-1.1,.6,0);put(cyl(2,2,50,6),M.steel,env,X0+220,535,-560);
+  // next door: a steel mesh gate between block piers, a rendered wall, and a yard under a pale corrugated roof
+  EB(-30,-1185,-5,-1165,0,225,M.block);EB(-30,-1048,-5,-1030,0,225,M.block);
+  EB(-22,-1165,-8,-1048,0,6,M.iron);EB(-22,-1165,-8,-1048,209,215,M.iron);EB(-22,-1165,-8,-1159,0,215,M.iron);EB(-22,-1054,-8,-1048,0,215,M.iron);EB(-16,-1159,-14,-1054,6,209,M.mesh);
+  EB(-25,-1720,-5,-1185,0,215,M.render);EB(-25,-1740,520,-1720,0,215,M.block);
+  {const L=565,a=Math.atan2(65,L);put(bgeo(L,4,660),M.corrR,env,-40+L/2,225+32,-1385,0,0,a);for(const z of[-1690,-1080])put(cyl(4,4,225,6),M.iron,env,-20,112,z)}
+  // a large shed with blue-grey ribbed walls behind them, glimpsed through the stair
+  EB(2300,-1950,4000,-900,0,560,M.corrW);
+  {const d=1050,cz=-1425,r=Math.atan2(60,d/2);for(const s of[-1,1])put(bgeo(1740,4,d/2/Math.cos(r)+10),M.corrR,env,3150,590,cz+s*d/4,s*r,0,0)}
+  // more walled houses along the road
+  yardWalls(-25,-3500,1700,-1760,-2600);plainHouse(400,-3300,1400,-1900,1);
+  yardWalls(-25,-5700,2000,-3540,-4600);plainHouse(500,-5400,1700,-3900,2);plainHouse(300,-8000,1600,-6000,1,M.renderL);
+
+  // the long wall closing the back of the plot: a low stretch with loose blocks along its top, a taller rendered stretch with damp stains,
+  // then the tallest stretch with a gapped top course, running on past our corner and turning back
+  EB(2030,-50,2050,714,0,250,M.block);looseBlocks(2040,-40,704,250,22);
+  EB(2030,714,2050,1435,0,330,M.render);
+  EB(2030,1435,2050,2230,0,340,M.block);for(let z=1440;z<2220;z+=60)EB(2032,z,2048,z+40,340,355,M.block);EB(2050,2210,2900,2230,0,340,M.block);
+  // behind it, single-storey houses low enough to stay hidden from the road, and a thin lattice mast
+  plainHouse(2950,760,3650,1400,1,M.renderL,false,230);plainHouse(2950,1480,3700,2150,1,M.render,false,230);
+  {const x=3550,z=3100,H=720;for(const[dx,dz]of[[-1,-1],[1,-1],[1,1],[-1,1]])put(cyl(1.5,1.5,H,4),M.steel,env,x+dx*15,H/2,z+dz*15);
+   for(let y=60;y<H;y+=110){EB(x-16,z-16,x+16,z-14,y,y+2,M.steel);EB(x-16,z+14,x+16,z+16,y,y+2,M.steel);EB(x-16,z-14,x-14,z+14,y,y+2,M.steel);EB(x+14,z-14,x+16,z+14,y,y+2,M.steel)}}
+
+  // open land on the right: patchy grass, litter and broken blocks, low dark heaps and a long stack under blue and grey tarps
+  weedPatch(-25,1997,6000,9000);weedPatch(200,2300,1800,3400,M.weedsDense);weedPatch(2100,4200,4600,5000,M.weedsDense);
+  litter(-25,1997,3000,5600,420);litter(1900,2000,2030,2230,40);rubble(1880,2000,2030,2230,28);rubble(-25,2100,1400,3200,30);
+  for(const[x,z,r,h]of[[1370,3800,220,90],[2050,2700,150,55],[3300,4400,140,50],[600,3600,120,45],[4300,4300,180,60]])heapMound(x,z,r,h);
+  tarpHeap(2970,4770,1500,700,300,-2.4);
+  // the houses beyond it: an unfinished two-storey shell with an open upper floor, a long block house behind the tarps,
+  // and far off a tall block house and a house with a water tank, a roof room and a tilted solar panel
+  {const x0=1100,x1=2000,z0=4800,z1=5800;EB(x0,z0,x1,z1,0,300,M.render);EB(x0-8,z0-8,x1+8,z1+8,300,320,M.conc);
+   for(const[x,z]of[[x0,z0],[x1-30,z0],[x0,z1-30],[x1-30,z1-30],[x0,z0+485],[x0+435,z0]])EB(x,z,x+30,z+30,320,600,M.conc);
+   EB(x0+60,z0+60,x1-60,z1-60,320,600,M.winDark);EB(x0+30,z1-20,x1-30,z1,320,600,M.block);EB(x1-20,z0+30,x1,z1-30,320,600,M.block);
+   EB(x0+30,z0,x0+435,z0+20,320,410,M.block);EB(x0+465,z0,x1-30,z0+20,320,410,M.block);EB(x0,z0+30,x0+20,z0+485,320,410,M.block);EB(x0,z0+515,x0+20,z1-30,320,410,M.block);
+   EB(x0-8,z0-8,x1+8,z1+8,600,620,M.conc);for(let i=0;i<6;i++)put(cyl(.8,.8,80,4),M.rust,env,x0+15+(i%3)*420,660,z0+15+(i>>1)*480);
+   EB(x0-2,z0+120,x0,z0+330,0,230,M.winDark);EB(x0-2,z0+600,x0,z0+760,90,220,M.winDark)}
+  plainHouse(3300,5100,4100,5900,1,M.render,false,390);plainHouse(5300,5700,6000,6800,1,M.renderL,false,375);
+  plainHouse(6000,4900,6800,6000,1,M.render,false);EB(6150,5100,6400,5350,360,560,M.renderL);put(cyl(55,55,110,14),M.tank,env,6200,415,5600);
+  put(bgeo(220,5,120),M.solarP,env,6150,450,5750,0,0,.55);for(const dx of[-40,40])put(cyl(2,2,70,4),M.steel,env,6150+dx,395,5750);
+  // the skyline further off, a sparse eucalyptus, a dark cypress and thin poles
+  for(const[x0,z0,w,d,n]of[[7800,4200,1300,1000,1],[9000,6500,1200,1200,1],[6600,7600,1400,900,1],[11000,3000,1600,1200,2],[12500,7000,1500,1300,1],[9800,-500,1400,1200,1],[5200,-3200,1600,1500,1],[7400,-1600,1300,1100,1],[2600,7800,1200,1000,1],[4800,9000,1400,1100,2]])
+    plainHouse(x0,z0,x0+w,z0+d,n,rnd()<.5?M.render:M.renderL,rnd()<.6);
+  {const x=6100,z=6150;put(cyl(9,14,620,8),M.trunk,env,x,310,z);foliage(env,M.euca,x,690,z,190,170,170,26,30,50)}
+  put(new THREE.ConeGeometry(75,700,10),M.cypress,env,6340,400,8100);put(cyl(10,10,60,6),M.trunk,env,6340,30,8100);
+  const pole=(x,z,h=800)=>{put(cyl(7,10,h,8),M.pole,env,x,h/2,z);return[x,h-25,z]},pts=[];
+  for(const[x,z,h]of[[4810,6515,700],[7146,5561,700],[6400,3600,800],[2600,6800,800]])pole(x,z,h);
+  const span=(a,b,sag)=>{for(let k=0;k<24;k++)for(const t of[k/24,(k+1)/24])pts.push(new THREE.Vector3(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t))};
+  // the service wire from the neighbour's roof corner out across the open land
+  span([X0-150,568,Z1-5],pole(7000,6600,850),200);
+  env.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x1e1e1e})));
 }
 function buildSite(){
-  box(-9000,-6000,9000,9000,-12,0,M.earth,P);box(0,0,2000,1972,0,2,M.grass,P);
+  box(0,0,2000,1972,0,2,M.grass,P);
   box(0,941,300,1191,2,4,M.herring,P);box(110,1191,190,1810,2,4,M.paving,P);box(110,1740,1990,1810,2,4,M.paving,P);box(110,180,190,941,2,4,M.paving,P);box(110,100,1650,180,2,4,M.paving,P);
   // boundary wall with railing; gates on the street side
   fence(-25,-25,2025,0);fence(-25,1972,2025,1997);fence(2000,0,2025,1972);fence(-25,0,0,990);fence(-25,1140,0,1745);gate(990,1140);gate(1765,1962);carport();gardenWC();
-  // dirt road with tyre tracks and a parked car
-  box(-950,-6000,-25,9000,0,1,M.road,P);for(const x of[-700,-545,-380,-225])box(x,-6000,x+32,9000,1,1.3,M.rut,P);
-  {const x=-570,z=1300;box(x,z,x+178,z+445,32,95,M.car,P);box(x+12,z+115,x+166,z+330,95,146,M.carGlass,P);box(x+14,z+135,x+164,z+312,146,151,M.car,P);
+  // a car parked on the dirt road, up the road from the plot
+  {const x=-1500,z=-2700;box(x,z,x+178,z+445,32,95,M.car,P);box(x+12,z+115,x+166,z+330,95,146,M.carGlass,P);box(x+14,z+135,x+164,z+312,146,151,M.car,P);
    for(const[dx,dz]of[[4,85],[174,85],[4,360],[174,360]])put(cyl(32,32,22,18),M.tyre,P,x+dx,32,z+dz,0,0,PI/2);box(x+20,z-1,x+50,z+2,70,82,M.lamp,P);box(x+128,z-1,x+158,z+2,70,82,M.lamp,P)}
   surroundings();
   // garden: cypress row, fruit trees, olive, palm
@@ -620,9 +757,9 @@ async function build(){
   try{await Promise.race([document.fonts.load('700 40px "IBM Plex Sans Arabic"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   for(let n=0;n<=3;n++)buildFloor(n);
   buildRoof();buildSite();flush();
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(30000,48,24),new THREE.MeshBasicMaterial({map:SKY.day,side:THREE.BackSide,fog:false}));dome.userData.sky=1;scene.add(dome);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(30000,48,24),new THREE.MeshBasicMaterial({map:SKY.day,side:THREE.BackSide,fog:false,toneMapped:false}));dome.userData.sky=1;scene.add(dome);
   // image-based light from the sky, so glass, marble and metal reflect it
-  const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene(),ed=new THREE.Mesh(new THREE.SphereGeometry(100,32,16),new THREE.MeshBasicMaterial({map:SKY.day,side:THREE.BackSide})),eg=new THREE.Mesh(new THREE.CircleGeometry(99,32),new THREE.MeshBasicMaterial({color:0x8f826a}));
+  const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene(),ed=new THREE.Mesh(new THREE.SphereGeometry(100,32,16),new THREE.MeshBasicMaterial({map:SKY.day,side:THREE.BackSide})),eg=new THREE.Mesh(new THREE.CircleGeometry(99,32),new THREE.MeshBasicMaterial({color:0x76685a}));
   eg.rotation.x=-PI/2;eg.position.y=-3;es.add(ed,eg);ENV.day=pm.fromScene(es,.02).texture;ed.material.map=SKY.night;eg.material.color.set(0x0b0b0d);ENV.night=pm.fromScene(es,.02).texture;pm.dispose();
   return dome;
 }
@@ -644,8 +781,8 @@ function apply(){
   $('pad').hidden=state.view!=='walk';controls.enabled=state.view!=='walk';
   $('help').textContent=measuring?'قياس: انقر على نقطتين لمعرفة المسافة بينهما · انقر مرة ثالثة لقياس جديد':state.view==='walk'?'W A S D أو الأسهم للمشي · اسحب للنظر حولك · PgUp / PgDn أو ⤒ ⤓ لتغيير الطابق':'اسحب للتدوير · مرّر العجلة أو اقرص للتكبير · اسحب بالزر الأيمن للتحريك · انقر على غرفة لتفاصيلها';
   // night
-  const nt=state.night;dome.material.map=nt?SKY.night:SKY.day;dome.material.needsUpdate=true;scene.fog.color.set(nt?0x0d1322:0xdfe6ea);
-  scene.environment=nt?ENV.night:ENV.day;hemi.intensity=nt?.03:.25;sun.intensity=nt?.08:1.2;sun.color.set(nt?0x9db4ff:0xfff0d8);warm.intensity=nt?.07:0;renderer.toneMappingExposure=nt?.8:.92;
+  const nt=state.night;dome.material.map=nt?SKY.night:SKY.day;dome.material.toneMapped=nt;dome.material.needsUpdate=true;scene.fog.color.set(nt?0x0d1322:0x80a6c4);
+  scene.environment=nt?ENV.night:ENV.day;hemi.intensity=nt?.03:.28;sun.intensity=nt?.08:1.25;sun.color.set(nt?0x9db4ff:0xfff0d8);warm.intensity=nt?.07:0;renderer.toneMappingExposure=nt?.8:.88;
   M.lamp.emissiveIntensity=nt?2.2:.25;M.glass.emissive.set(nt?0xffbe6e:0);M.glass.emissiveIntensity=nt?1.1:0;M.glass.opacity=nt?.88:.3;
   try{self.claude?.hot?.snapshot?.(()=>({...state,walk}))}catch(e){}
 }
